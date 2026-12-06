@@ -617,6 +617,22 @@ local({
 ## (a parse error) in R <= 4.6.2
 
 
+## mvfft() of a 1-d array is the transform of its single column -- PR#19374
+local({
+    z <- c(1, 4, 2, 8, 5, 7)
+    m <- tapply(z, gl(3, 2, labels = c("a", "b", "c")), sum) # 1-d array
+    fm <- mvfft(m)
+    stopifnot(identical(mvfft(array(z)), array(fft(z))),
+              identical(c(fm), fft(c(m))),
+              identical(attributes(fm), attributes(m)),
+              identical(c(mvfft(m, inverse = TRUE)), fft(c(m), inverse = TRUE)),
+              ## unchanged:
+              identical(mvfft(cbind(z, 2*z)), cbind(z = fft(z), fft(2*z))))
+})
+## returned the input untransformed or wrote past the end of the result,
+## reading the number of columns from beyond a length-1 dim, in R <= 4.6.2
+
+
 ## [[<- on a call or pairlist with no subscript -- PR#19396
 local({
     x <- quote(f(a, b))
@@ -639,6 +655,17 @@ local({
               identical(chol2inv(2, diag.only = TRUE), 0.25))
 })
 ## read the first element of the empty vector, giving Inf or a segfault, in R <= 4.6.2
+
+
+## non-central qt() for p below pnorm(-ncp), where the computed pt() jumps at 0
+local({
+    q <- suppressWarnings(c(qt(1e-20, df = 1000, ncp = 9),
+                            qt(1e-20, df = 1e-20, ncp = 9),
+                            qt(-1e-270, df = 1e-300, ncp = 18,
+                               lower.tail = FALSE, log.p = TRUE)))
+    stopifnot(is.finite(q), q <= 0)
+})
+## halved its search interval onto 0 forever, never returning, in R <= 4.6.2
 
 
 
