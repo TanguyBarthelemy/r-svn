@@ -163,6 +163,16 @@
       such as \code{uniroot(fn, ...., tol = -1)} now means to run \code{maxiter}
       root finding iterations without any convergence check.  Also, the
       function \code{fn()} is called once less now, getting `f(root)` from C.
+
+      \item New primitive functions \code{logaddexp}, \code{logsubexp},
+      and \code{logsumexp}, fulfilling the wish of \I{Ben Bolker} in
+      \PR{18651}.  \code{logaddexp} and \code{logsubexp} compute the
+      logarithm of the sum or difference of two positive real numbers
+      given their logarithms.  They are internally S3 and S4 generic,
+      belonging to the \code{Ops} group.  \code{logsumexp} computes the
+      logarithm of the sum of a set of real numbers given their signs
+      and the logarithms of their absolute values.  It is internally S3
+      and S4 generic, belonging to the \code{Summary} group.
     }
   }
 
@@ -644,6 +654,12 @@
       \item Large definitions (e.g., masks, patterns, groups) on
       \code{pdf()} device were truncated, generating invalid PDF output
       (\PR{19323}). Thanks to \I{Gilles Colling}.
+
+      \item In \code{fisher.test()}'s 2 by 2 case, estimate and confidence
+      intervals get more accurate by applying better convergence tolerances
+      when calling \code{uniroot()}, thus fixing \PR{19293} thanks to
+      \I{Naoyuki Umetani}.  Additionally fixes error of e.g.,
+      \code{fisher.test(matrix(c(2e6,1,1,2e6), 2), conf.level = .999)}.
     }
   }
 }
@@ -711,6 +727,9 @@
       \item \code{`[[<-`} (or \code{el(x) <- v}) without a subscript on a
       call, formula or pairlist now signals an error, fixing \PR{19396} by
       \I{Adam Berkeš}.
+
+      \item \code{predict(periodicSpline(..), deriv = -1)} errors instead
+      of segfaulting, thanks to \I{Naoyuki Umetani}'s \PR{19402}.
     }
   }
 }
