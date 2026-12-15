@@ -236,6 +236,15 @@
       environment variable \env{_R_CHECK_RDIFF_EXAMPLES_} to a false
       value; useful for extra checks (e.g., \option{--run-donttest}
       or \sQuote{\I{noSuggests}}) where differences are expected.
+
+      \item \command{R CMD check} can optionally (and enabled by
+      \option{--as-cran}) report help pages listing \samp{\arguments}
+      without a \samp{\usage} declaration by setting the environment
+      variable \env{_R_CHECK_RD_CONTENTS_USAGE_} to a true value.
+      The related customization variable \env{_R_CHECK_RD_CONTENTS_VALUE_}
+      (already available since \R 4.6.0, but not enabled by default)
+      controls the reporting of missing \samp{\value} sections, see
+      \code{RShowDoc("R-ints#Tools")}.
     }
   }
 
@@ -684,14 +693,20 @@
       \code{dev.off()} now signal an error when \code{which} is not a
       device number in the range 1 to 63.  Previously, a negative
       \code{which} in \code{dev.next()} or \code{dev.set()} read out of
-      bounds and could segfault (\PR{19283}. Thanks to \I{Trevor Davis}). 
+      bounds and could segfault (\PR{19283}. Thanks to \I{Trevor Davis}).
+
+      \item \code{splinefun(*, method = "monoH.FC")} is not always
+      returning a monotone (cubic Hilbert) spline function, shown by
+      \I{Ashley Pera} in \PR{19344}, also suggesting a more thorough
+      backtracking algorithm guaranteeing monotonicity, newly available
+      by \code{method = "monoH.FCv2"}, the old method now warning.
 
       \item \code{dev.capabilities()} on a \code{postscript()} device now
       reports \code{patterns}, \code{clippingPaths}, \code{masks},
       \code{compositing}, \code{transformations} and \code{paths} as
       \code{FALSE} (unsupported) rather than \code{NA} (unknown).
       Thanks to \I{Trevor Davis} for the report and patch (\PR{19296}).
-      
+
     }
   }
 }
@@ -703,7 +718,7 @@
       is supported.
     }
   }
-  \subsection{Installation}{
+  \subsection{Installation on a Unix-Alike}{
     \itemize{
       \item \command{configure} now reports if \code{zstd} support was found.
 
@@ -714,6 +729,16 @@
 
       \item The way \command{configure} tests for C and Objective-C
       \command{make} dependencies is now less fragile and works on macOS 27.2.
+
+      \item \command{configure} permits more than one version of a
+      recommended package in \file{src/library/Recommended}.
+    }
+  }
+  \subsection{Utilities}{
+    \itemize{
+      \item \command{tools/link-recommended} links the latest version
+      of a recommended package when more than one version is found in
+      \file{src/library/Recommended}.
     }
   }
   \subsection{Bug Fixes}{
@@ -766,6 +791,10 @@
       \item \code{print(1.2e-313)} and similar \code{format()}ting of
       subnormal numbers now also work correctly on \samp{musl aarch64}
       platforms, fixing \PR{19312} thanks to \I{Jeroen Ooms}'s report.
+
+      \item \code{asS4(NULL)} no longer invalidates the \R session, as the
+      S4 bit should not be set on such never-duplicated objects, fixing
+      \PR{19418} thanks to \I{Kevin Ushey}'s patch and report.
     }
   }
 }
@@ -1084,7 +1113,7 @@
       be auto-generated from \I{bibentries} in bibliographic databases
       in R or BibTeX formats.
       See
-      \code{\link{RShowDoc}("R-exts#Bibliographic-citations-and-references")}
+      \code{RShowDoc("R-exts#Bibliographic-citations-and-references")}
       for more information.
 
       \item Arguments to \code{loadNamespace()} which will be ignored
