@@ -185,7 +185,9 @@
       package's initialization routine.
 
       \item New \code{t_or_Sys.time(t)} utility with \code{t} defaulting
-      to the \env{SOURCE_DATE_EPOCH} environment variable allows to provide
+      to the \env{SOURCE_DATE_EPOCH} environment variable
+      and a related \code{.SDE.or.file.mtime()} auxiliary, one of which to
+      be used in \code{srcfilecopy()} provide
       \dQuote{reproducible builds} of \R, thanks to \I{Dirk Eddelbuettel}'s
       \PR{19417} and 5 previous \acronym{PR}s.  Similarly, when creating
       lazy-load databases, a valid \env{SOURCE_DATE_EPOCH} is used as
@@ -264,6 +266,11 @@
       (already available since \R 4.6.0, but not enabled by default)
       controls the reporting of missing \samp{\value} sections, see
       \code{RShowDoc("R-ints#Tools")}.
+
+      \item \command{R CMD check -as-cran} now reports on attempts to
+      strip debugging symbols from the package's shared objects---these
+      are needed for sanitizer checks, and should be left to the package
+      installer (who can use \command{R CMD INSTALL --strip}).
     }
   }
 
@@ -823,7 +830,7 @@
       \item \code{findInterval(x, vec)} now also works when
       \code{length(vec)} and the location found exceed \eqn{2^{30}}{2^30},
       thanks to \I{Eric Brown}'s \PR{19424}.
-      In addition, \code{checkNA = FALSE} now also has the desired effect.
+    }
     }
   }
 }
